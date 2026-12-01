@@ -1,0 +1,25 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+websockets==14.1
+python-dotenv>=1.0.0
+
+# Agentic Copilot providers (optional at runtime — offline fallback if no key)
+anthropic>=0.40.0
+openai>=1.50.0
+
+# PHOENIX INVERSION ENGINE (Bayesian seismic inversion)
+numpy>=1.26,<3
+scipy>=1.11
+
+# Operational-memory success model (PyTorch autograd training).
+# torch is a SOFT dependency and is intentionally NOT pinned here: the trainer
+# (app.ml.torch_trainer) falls back to a NumPy gradient-descent fit when torch is
+# absent. It is installed separately as a CPU-only wheel — in Docker via the
+# backend Dockerfile's dedicated `--index-url .../whl/cpu` step (non-fatal), and
+# locally via:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+# Listing it here as a hard dep would pull the ~2GB CUDA wheel from PyPI and make
+# the install fatal, defeating the graceful fallback.
+
+# RAG vector store (pgvector via Postgres) — optional; in-memory fallback if unset
+psycopg[binary]>=3.1

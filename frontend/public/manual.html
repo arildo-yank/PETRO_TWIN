@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>YANKCO · User Manual</title>
+<style>
+  :root{
+    --bg:#090d12; --panel:#111823; --panel2:#0e141d; --line:#1c2735;
+    --text:#d6e0ea; --dim:#7c8b9c; --muted:#5f6f80;
+    --accent:#e8442a; --blue:#2a9df4; --ok:#21c07a; --warn:#f5a623;
+    --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:linear-gradient(180deg,#0c121a,#090d12 48%,#070a0f);color:var(--text);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+  .top{position:sticky;top:0;z-index:20;background:rgba(9,13,18,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topin{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;gap:18px;align-items:center}
+  .brand{font-weight:900;letter-spacing:.08em;color:var(--accent)}
+  .subtitle{font-family:var(--mono);font-size:11px;color:var(--dim);text-transform:uppercase}
+  .nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px}
+  .nav a{font-family:var(--mono);font-size:11px;color:var(--dim);padding:6px 9px;border:1px solid transparent;border-radius:6px}
+  .nav a:hover{color:var(--text);border-color:var(--line);text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 20px 90px}
+  .hero{border:1px solid var(--line);border-radius:14px;padding:30px;background:radial-gradient(110% 130% at 0 0,rgba(42,157,244,.09),transparent 58%),var(--panel)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--blue);text-transform:uppercase}
+  h1{font-size:38px;line-height:1.1;margin:12px 0 8px;letter-spacing:-.03em}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--dim);font-size:16px;max-width:78ch;margin:0}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .badge{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:var(--panel2);color:var(--dim)}
+  .badge.ok{color:var(--ok);border-color:rgba(33,192,122,.35)} .badge.blue{color:var(--blue);border-color:rgba(42,157,244,.35)}
+  .layout{display:grid;grid-template-columns:260px 1fr;gap:18px;margin-top:18px;align-items:start}
+  .toc{position:sticky;top:70px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px}
+  .toc b{display:block;margin-bottom:8px;font-family:var(--mono);font-size:11px;color:var(--text);text-transform:uppercase;letter-spacing:.08em}
+  .toc a{display:block;padding:6px 7px;border-radius:6px;color:var(--dim);font-size:13px}
+  .toc a:hover{background:var(--panel2);color:var(--text)}
+  main{min-width:0}
+  section{scroll-margin-top:80px;border:1px solid var(--line);border-radius:12px;background:rgba(17,24,35,.72);padding:22px;margin-bottom:16px}
+  h2{font-size:22px;margin:0 0 12px;letter-spacing:-.02em}
+  h3{font-size:16px;margin:20px 0 6px;color:#edf4fb}
+  p{margin:8px 0;color:#c3d0dc}
+  .dim{color:var(--dim)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .card{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:14px}
+  .card h3{margin-top:0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+  th,td{text-align:left;vertical-align:top;padding:10px 11px;border-bottom:1px solid var(--line)}
+  th{font-family:var(--mono);font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+  tr:last-child td{border-bottom:none}
+  code,.code{font-family:var(--mono);font-size:12px;background:#0a0f16;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#eaf1f8}
+  pre{white-space:pre-wrap;background:#0a0f16;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-family:var(--mono);font-size:12px;color:#d8e5f1}
+  .formula{font-family:var(--mono);font-size:13px;background:#071018;border:1px solid rgba(42,157,244,.28);border-left:4px solid var(--blue);border-radius:10px;padding:14px;margin:10px 0;color:#eaf6ff;overflow:auto}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:10px 0}
+  .steps li{counter-increment:step;position:relative;padding:9px 0 9px 42px;border-bottom:1px solid var(--line);color:#c3d0dc}
+  .steps li:last-child{border-bottom:0}
+  .steps li::before{content:counter(step);position:absolute;left:0;top:9px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-family:var(--mono);color:var(--blue)}
+  .callout{border:1px solid rgba(245,166,35,.35);border-left:4px solid var(--warn);border-radius:10px;background:rgba(245,166,35,.06);padding:12px;color:#ffdca8}
+  .okline{border-color:rgba(33,192,122,.35);border-left-color:var(--ok);background:rgba(33,192,122,.06);color:#b6f2d0}
+  .foot{margin-top:24px;color:var(--dim);font-size:12px;text-align:center}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}.toc{position:static}.grid{grid-template-columns:1fr}.nav{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div>
+      <div class="brand">YANKCO</div>
+      <div class="subtitle">Digital Twin · AI Memory · Drilling Time Machine</div>
+    </div>
+    <nav class="nav">
+      <a href="#visao">Visao geral</a>
+      <a href="#csv">CSV</a>
+      <a href="#timemachine">Time Machine</a>
+      <a href="#formulas">Formulas</a>
+      <a href="#demo">Demo</a>
+      <a href="#pdf">PDF</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">User Manual · Guided Tour</div>
+    <h1>YANKCO <span>Drilling Digital Twin</span></h1>
+    <p class="sub">
+      Manual operacional do simulador: onde clicar, o que cada tela prova, como carregar CSVs,
+      como o AI Memory aprende com episodios, e como o <b>Trajectory Time Machine</b> tenta
+      prever o futuro da trajetoria antes do bit chegar la.
+    </p>
+    <div class="badges">
+      <span class="badge ok">Live telemetry</span>
+      <span class="badge blue">CSV-driven drilling simulation</span>
+      <span class="badge">AI Advisor</span>
+      <span class="badge">Trajectory forecast</span>
+      <span class="badge">PDF export</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="toc">
+      <b>Mapa rapido</b>
+      <a href="#visao">1. Tela e abas</a>
+      <a href="#control">2. Control Room</a>
+      <a href="#csv">3. Carregar CSV</a>
+      <a href="#drilling">4. YANKCO Drilling</a>
+      <a href="#timemachine">5. Time Machine</a>
+      <a href="#formulas">6. Formulas usadas</a>
+      <a href="#advisor">7. AI Advisor</a>
+      <a href="#memory">8. AI Memory</a>
+      <a href="#geo">9. Geo relief</a>
+      <a href="#demo">10. Demo</a>
+      <a href="#pdf">11. Relatorio PDF</a>
+      <a href="#case">12. LOGIX Case Study</a>
+    </aside>
+
+    <main>
+      <section id="visao">
+        <h2>1. Tela e Abas</h2>
+        <p>O app e dividido em modulos. O fluxo recomendado e: carregar dados na AI Memory, verificar o futuro no YANKCO Drilling, avaliar risco no AI Advisor, rodar Demo e exportar PDF.</p>
+        <table>
+          <tr><th>Aba</th><th>Funcao</th><th>Prova visual</th></tr>
+          <tr><td><b>Control Room</b></td><td>Twin operacional do packer com telemetria, alarmes e Copilot.</td><td>KPI strip, tendencias 4 Hz, Wellbore Section.</td></tr>
+          <tr><td><b>YANKCO Drilling</b></td><td>Simulacao de perfuracao e steering autonomo.</td><td>Painel CSV, ROP/Risk/Oil Index, Time Machine.</td></tr>
+          <tr><td><b>AI Advisor</b></td><td>Previsao de risco operacional e otimizador what-if.</td><td>Barras de stuck pipe/lost circulation/washout.</td></tr>
+          <tr><td><b>AI Council</b></td><td>Agentes especialistas votando GO/CAUTION/HOLD.</td><td>Cartoes com justificativa e consenso.</td></tr>
+          <tr><td><b>AI Memory</b></td><td>Upload CSV, memoria episodica, treino de modelo e geo.</td><td>Episode log, success patterns, future-well plot.</td></tr>
+          <tr><td><b>LOGIX Case Study</b></td><td>Referencia publica usada como benchmark.</td><td>Atribuicao clara da fonte e PDF original.</td></tr>
+        </table>
+      </section>
+
+      <section id="control">
+        <h2>2. Control Room</h2>
+        <p>O Control Room mostra o twin vivo. Ele ainda representa a fisica do packer e da pressurizacao, nao uma perfuracao completa por profundidade. A perfuracao por CSV aparece nas abas YANKCO Drilling e AI Advisor.</p>
+        <ol class="steps">
+          <li>Clique <b>Run In</b> para iniciar a corrida.</li>
+          <li>Aumente rotacao ate acumular voltas suficientes para liberar o J-slot.</li>
+          <li>Clique <b>Release J-slot</b>, depois <b>Set Packer</b>.</li>
+          <li>Use <b>Pressure Test</b> ou o botao <b>Demo</b> para gerar eventos.</li>
+          <li>Observe alarmes e AI Guardian quando a pressao sai do envelope.</li>
+        </ol>
+        <div class="callout okline">Importante: os eventos reais do Control Room tambem viram episodios na AI Memory, entao o Copilot e o Council conseguem lembrar do historico operacional.</div>
+      </section>
+
+      <section id="csv">
+        <h2>3. Carregar CSVs pela Interface</h2>
+        <p>Entre em <b>AI Memory</b>. Use os tres seletores:</p>
+        <table>
+          <tr><th>Arquivo</th><th>Obrigatorio?</th><th>Uso</th></tr>
+          <tr><td><code>formation_data_campos.csv</code></td><td>Sim</td><td>Define camadas, profundidade, porosidade, permeabilidade, saturacao e qualidade do reservatorio.</td></tr>
+          <tr><td><code>episodes_campos.csv</code></td><td>Opcional</td><td>Importa episodios historicos para AI Memory, success patterns e treino/calibracao.</td></tr>
+          <tr><td><code>drilling_data_campos.csv</code></td><td>Opcional</td><td>Se tiver linhas, dirige a curva de ROP/risco/pressao. Se vazio, o app usa fallback pelo modelo de formacao.</td></tr>
+        </table>
+        <ol class="steps">
+          <li>Escolha o Formation CSV.</li>
+          <li>Escolha Episodes CSV, se quiser importar memoria historica.</li>
+          <li>Escolha Drilling CSV, se existir dado de perfuracao.</li>
+          <li>Clique <b>Load CSV data</b>.</li>
+          <li>Abra <b>YANKCO Drilling</b> ou <b>AI Advisor</b>: o mesmo dataset ja aparece la.</li>
+        </ol>
+        <div class="callout">Se aparecer <b>formation model fallback</b>, nao e erro: significa que o drilling CSV nao tinha linhas uteis, entao a curva foi estimada pelas camadas geologicas.</div>
+      </section>
+
+      <section id="drilling">
+        <h2>4. YANKCO Drilling</h2>
+        <p>Essa tela e onde os dados carregados deixam de ser planilha e viram simulacao visual. Quando CSV esta carregado, aparece o banner <b>CAMPOS CSV LINKED</b> e o painel <b>Loaded CSV drilling response</b>.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>O que olhar</h3>
+            <p><b>ROP</b>: velocidade estimada de perfuracao.</p>
+            <p><b>Risk %</b>: risco de evento operacional por profundidade.</p>
+            <p><b>Oil index</b>: janela de maior qualidade/reservatorio.</p>
+          </div>
+          <div class="card">
+            <h3>Como interpretar</h3>
+            <p>Se ROP cai e risco sobe, a simulacao sugere intervalo mais problematico.</p>
+            <p>Se oil index sobe e risco esta aceitavel, a janela e boa candidata para planejamento.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="timemachine">
+        <h2>5. Trajectory Time Machine</h2>
+        <p>O <b>Time Machine</b> tenta responder: “se a tendencia atual continuar, onde inclinacao e azimute estarao daqui a 150 m?”</p>
+        <p>Ele usa historico recente de surveys, ajusta linhas por regressao linear em duas janelas e projeta a trajetoria para frente com cone de incerteza. Nao e adivinhacao: e extrapolacao estatistica curta, com veredito operacional.</p>
+        <table>
+          <tr><th>Sinal</th><th>Significado</th></tr>
+          <tr><td><b>3 verdes</b></td><td>Horizonte imediato, curto e longo concordam na mesma direcao.</td></tr>
+          <tr><td><b>Amarelo</b></td><td>Ha mudanca de tendencia ou correcao recente.</td></tr>
+          <tr><td><b>Vermelho</b></td><td>Canal esta caindo ou virando na direcao negativa.</td></tr>
+          <tr><td><b>Diverging from plan</b></td><td>A projecao se afasta do plano e o cone nao cobre mais a linha planejada.</td></tr>
+          <tr><td><b>Converging</b></td><td>O gap projetado diminui em relacao ao gap atual.</td></tr>
+        </table>
+      </section>
+
+      <section id="formulas">
+        <h2>6. Formulas Usadas para Prever o Futuro</h2>
+        <p>As formulas abaixo sao a base do <code>backend/app/ml/trajectory_time_machine.py</code>. O mesmo calculo roda para <b>inclination</b> e <b>azimuth</b>.</p>
+
+        <h3>6.1 Entrada</h3>
+        <p>Cada survey vira uma amostra:</p>
+        <div class="formula">xᵢ = MDᵢ  (measured depth, em metros)<br/>yᵢ = canalᵢ  (inclination ° ou azimuth °)<br/>pᵢ = planoᵢ  (valor planejado, quando existe)</div>
+
+        <h3>6.2 Regressao linear OLS</h3>
+        <p>Para cada janela, o sistema ajusta:</p>
+        <div class="formula">ŷ = β₁x + β₀</div>
+        <p>O coeficiente angular e intercepto sao estimados por minimos quadrados:</p>
+        <div class="formula">β = (XᵀX)⁻¹Xᵀy</div>
+        <p>No codigo isso e feito com <code>np.linalg.lstsq</code>.</p>
+
+        <h3>6.3 Taxa por 30 metros</h3>
+        <p>Na perfuracao direcional, build/turn rate e lido por 30 m:</p>
+        <div class="formula">rate₃₀ = β₁ × 30</div>
+        <p>Exemplo: <code>+0.96°/30m</code> significa que a inclinacao esta aumentando quase 1 grau a cada 30 m.</p>
+
+        <h3>6.4 Janelas curta, longa e imediata</h3>
+        <table>
+          <tr><th>Janela</th><th>Tamanho</th><th>Objetivo</th></tr>
+          <tr><td>Imediata</td><td>4 pontos</td><td>Detectar mudanca muito recente.</td></tr>
+          <tr><td>Curta</td><td>8 pontos</td><td>Projetar o futuro proximo.</td></tr>
+          <tr><td>Longa</td><td>20 pontos</td><td>Confirmar tendencia estrutural.</td></tr>
+        </table>
+        <div class="formula">aligned = same_sign(rate_short, rate_long) AND |rate_short - rate_long| &lt; 0.6°/30m</div>
+
+        <h3>6.5 Qualidade do ajuste</h3>
+        <p>O R² mede quanto da variacao foi explicada pela linha:</p>
+        <div class="formula">R² = 1 - SS_res / SS_tot<br/>SS_res = Σ(yᵢ - ŷᵢ)²<br/>SS_tot = Σ(yᵢ - ȳ)²</div>
+
+        <h3>6.6 Confianca da projecao</h3>
+        <p>Quanto mais a janela curta e longa discordam, menor a confianca. Quanto melhor o R², maior a confianca:</p>
+        <div class="formula">confidence = 100 × (1 - min(1, |rate_short - rate_long| / 3.0)) × mean(R²_short, R²_long)</div>
+
+        <h3>6.7 Projecao para frente</h3>
+        <p>A linha curta projeta o canal ate o horizonte, normalmente 150 m:</p>
+        <div class="formula">y_future(x₀) = β₁_short × x₀ + β₀_short<br/>x₀ ∈ [MD_now, MD_now + horizon]</div>
+
+        <h3>6.8 Cone de incerteza 95%</h3>
+        <p>O cone aumenta conforme projetamos mais longe dos dados observados:</p>
+        <div class="formula">SE(x₀) = σ × sqrt(1 + 1/n + (x₀ - x̄)² / Sxx)<br/>band(x₀) = 2.0 × SE(x₀)<br/>lo = y_future - band<br/>hi = y_future + band</div>
+        <p>Onde:</p>
+        <div class="formula">σ = sqrt(SS_res / (n - 2))<br/>Sxx = Σ(xᵢ - x̄)²</div>
+
+        <h3>6.9 Comparacao contra o plano</h3>
+        <p>O sistema tambem projeta o plano e mede o gap atual versus gap futuro:</p>
+        <div class="formula">gap_now = plan_now - actual_now<br/>gap_future = plan_future - y_future</div>
+        <p>O veredito vem desta regra:</p>
+        <div class="formula">off_plan = NOT(lo_future ≤ plan_future ≤ hi_future)<br/>widening = |gap_future| &gt; |gap_now| + 0.2°<br/><br/>if off_plan AND widening → diverging<br/>else if |gap_future| &lt; |gap_now| - 0.2° → converging<br/>else → on-plan</div>
+
+        <div class="callout okline">
+          Resumo operacional: o Time Machine nao promete “prever o futuro” perfeitamente. Ele calcula o futuro mais provavel se a tendencia atual continuar, mostra a incerteza e avisa quando a trajetoria tende a sair do plano.
+        </div>
+      </section>
+
+      <section id="advisor">
+        <h2>7. AI Advisor</h2>
+        <p>O Advisor usa dois caminhos:</p>
+        <table>
+          <tr><th>Modo</th><th>Quando acontece</th><th>Resultado</th></tr>
+          <tr><td>CSV linked</td><td>Depois de carregar CSV na AI Memory.</td><td>Risco vem dos samples de profundidade do dataset.</td></tr>
+          <tr><td>Scenario mode</td><td>Sem CSV carregado.</td><td>Cenario sintetico de stuck pipe, lost circulation ou washout.</td></tr>
+        </table>
+        <p>Com CSV, a explicacao informa fonte, numero de samples, maior risco e melhor zona.</p>
+      </section>
+
+      <section id="memory">
+        <h2>8. AI Memory</h2>
+        <p>A AI Memory grava episodios operacionais como <code>SET_PACKER</code>, <code>PRESSURE_TEST</code>, <code>TAKEOVER</code> e <code>RETURN</code>. Cada episodio guarda fase, pressao diferencial, utilizacao do envelope, carga axial, agente, resultado e score.</p>
+        <p>O botao <b>Train success model</b> tenta treinar o modelo de sucesso. Com poucos dados, ele usa estatistica; com volume suficiente, usa regressao logistica.</p>
+        <div class="formula">P(success) = sigmoid(w₀ + w₁·differential + w₂·util_pct + w₃·axial + ...)</div>
+      </section>
+
+      <section id="geo">
+        <h2>9. Geo Relief</h2>
+        <p>O botao <b>Call Geo relief</b> transforma o Formation CSV em uma superficie 3D interpretavel. A tela mostra relevo estrutural, horizontes e recomendacao de janela para perfuracao/teste.</p>
+        <p>Use a interpretacao geologica junto do Time Machine: Geo sugere onde vale perfurar; Time Machine mostra se a trajetoria atual tende a chegar la ou desviar.</p>
+      </section>
+
+      <section id="demo">
+        <h2>10. Botao Demo</h2>
+        <p>O <b>Demo</b> roda o workflow automatico do Control Room. Se um CSV ja foi carregado, o demo le esse dataset salvo e usa a pressao derivada dele para o roteiro.</p>
+        <ol class="steps">
+          <li>Carregue CSV na AI Memory.</li>
+          <li>Clique <b>Demo</b> no topo.</li>
+          <li>Observe o banner: ele indica se esta usando <code>drilling CSV</code>, <code>formation CSV model</code> ou <code>YANKCO default</code>.</li>
+          <li>Veja os eventos entrarem na AI Memory.</li>
+          <li>Abra YANKCO Drilling e AI Advisor para ver o dataset refletido na simulacao.</li>
+        </ol>
+      </section>
+
+      <section id="pdf">
+        <h2>11. Exportar Relatorio PDF</h2>
+        <p>Clique <b>Export PDF</b> no topo. O navegador abre a impressao; escolha <b>Save as PDF</b>.</p>
+        <p>O relatorio inclui:</p>
+        <ul>
+          <li>Estado vivo do packer: fase, pressao, diferencial, margem de selo e margem de hold.</li>
+          <li>Resumo do dataset CSV carregado.</li>
+          <li>Fonte da curva: drilling CSV ou fallback por formacao.</li>
+          <li>Nota de engenharia deixando claro que e simulador de portfolio.</li>
+        </ul>
+      </section>
+
+      <section id="case">
+        <h2>12. LOGIX Case Study</h2>
+        <p>A aba <b>LOGIX Case Study</b> permanece como referencia publica/benchmark. Ela explica de onde veio a inspiracao de autonomous drilling, mas o produto e a implementacao do app sao <b>YANKCO</b>.</p>
+        <div class="callout">Mensagem correta para entrevista: “Usei um case publico LOGIX como benchmark de dominio e construi uma implementacao propria, com CSV upload, AI Memory, Time Machine, Advisor, Geo relief e PDF export.”</div>
+      </section>
+
+      <section>
+        <h2>Demo de 90 segundos</h2>
+        <ol class="steps">
+          <li>Abrir o app e mostrar a marca YANKCO.</li>
+          <li>Ir em AI Memory e carregar Formation/Episodes/Drilling CSV.</li>
+          <li>Mostrar future-well plot e Geo relief.</li>
+          <li>Abrir YANKCO Drilling e mostrar <b>CAMPOS CSV LINKED</b>.</li>
+          <li>Explicar o Time Machine: tendencia curta/longa, cone 95%, diverging/on-plan.</li>
+          <li>Abrir AI Advisor e mostrar risco vindo do CSV.</li>
+          <li>Clicar Demo e mostrar eventos entrando na memoria.</li>
+          <li>Clicar Export PDF e salvar o relatorio.</li>
+        </ol>
+      </section>
+
+      <div class="foot">
+        YANKCO Digital Twin · Manual operacional · Produto independente de portfolio.
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

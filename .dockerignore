@@ -1,0 +1,23 @@
+# Build context is the repo root for both images — keep it lean and secret-free.
+**/.venv
+**/node_modules
+**/__pycache__
+**/*.pyc
+frontend/dist
+.git
+.gitignore
+
+# Never bake secrets into an image (root .env AND backend/.env).
+# Runtime config is injected via compose env_file instead.
+**/.env
+.env.example
+
+# TLS certs / runtime data
+deploy/certbot
+
+# Root-level PDFs (résumé, datasheets) — listed explicitly so the case-study
+# PDF at frontend/public/logix_case_study.pdf is NOT excluded.
+RTTS_Packer_-_H08344-DS.pdf
+Petronas_Dulang_Autonomous_Steering_LOGIX_H014371_CS.pdf
+
+.DS_Store

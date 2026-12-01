@@ -1,0 +1,25 @@
+# python
+backend/.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+# node
+frontend/node_modules/
+frontend/dist/
+# deploy — TLS certs/keys and runtime data (never commit)
+deploy/certbot/
+# misc
+.DS_Store
+
+# Local work and generated session data
+.claude/
+.pytest_cache/
+backend/data/episodes/
+data/episodes/
+tmp/
+*.pem
+*.key
+*Resume*.pdf
+*Resume*.html

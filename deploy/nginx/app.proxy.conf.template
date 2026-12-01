@@ -1,0 +1,53 @@
+# PETRO TWIN nginx — BEHIND-PROXY mode.
+# The VPS already runs a native nginx on 80/443 (serving other sites), which
+# terminates TLS and proxies the public hostname to this container on
+# 127.0.0.1:8090. So here we do plain HTTP on :80, no TLS, no redirect.
+# Named *.template only so the stock nginx entrypoint leaves it untouched
+# (there are no ${ENV} vars to substitute; $host/$uri are nginx's own).
+server {
+    listen 80;
+    listen [::]:80;
+    server_name _;
+
+    root  /usr/share/nginx/html;
+    index index.html;
+
+    # Hashed JS bundle + PDF — real caching for immutable assets.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # REST API -> backend
+    location /api/ {
+        proxy_pass http://backend:8000;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;
+    }
+
+    # WebSocket telemetry stream (4 Hz) -> backend
+    location /ws/ {
+        proxy_pass http://backend:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade    $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host       $host;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    # index.html must NEVER be cached by the browser: it points to the hashed
+    # JS/CSS bundles, so a stale index keeps loading the old build after a deploy.
+    # Revalidation is cheap (ETag -> 304). The hashed /assets/ stay immutable.
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    # SPA fallback
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

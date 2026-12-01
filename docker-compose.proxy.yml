@@ -1,0 +1,46 @@
+# PETRO TWIN — deploy BEHIND the VPS's existing global reverse proxy container
+# (nginx_global_proxy, which owns 80/443 and fronts thebrazilian.org, avicena,
+# imobiagent, peritohub, etc.). This stack:
+#   - terminates NO TLS (the global proxy does, via /etc/letsencrypt)
+#   - exposes NO public port; the proxy reaches petrotwin_web by container name
+#     over the shared 'petrotwin_net' network (same pattern as the other sites)
+#   - also binds 127.0.0.1:8090 for local curl smoke-tests on the VPS
+#
+# Wire-up (once): docker network connect petrotwin_net nginx_global_proxy
+# Run:            docker compose -f docker-compose.proxy.yml up -d --build
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: petrotwin_backend
+    env_file: .env          # optional infrastructure settings
+    expose:
+      - "8000"              # internal only; reached via the web service
+    volumes:
+      - petrotwin_episodes:/app/backend/data/episodes
+    networks: [petrotwin_net]
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/nginx/Dockerfile
+    container_name: petrotwin_web
+    volumes:
+      # Plain-HTTP behind-proxy config (no TLS, no redirect); serves the SPA and
+      # proxies /api + /ws to backend:8000.
+      - ./deploy/nginx/app.proxy.conf.template:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      - "127.0.0.1:8090:80"   # loopback only — for smoke-tests on the VPS
+    networks: [petrotwin_net]
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+networks:
+  petrotwin_net:
+    name: petrotwin_net
+
+volumes:
+  petrotwin_episodes:

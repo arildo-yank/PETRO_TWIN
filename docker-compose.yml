@@ -1,0 +1,44 @@
+# PETRO TWIN — production stack (backend + nginx/TLS + certbot renewal)
+# Usage: see deploy/README.md. First run: ./deploy/init-letsencrypt.sh
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env          # optional infrastructure settings
+    expose:
+      - "8000"              # internal only; reached via the web service
+    volumes:
+      - petrotwin_episodes:/app/backend/data/episodes
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/nginx/Dockerfile
+    environment:
+      - DOMAIN=${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/certbot/conf:/etc/letsencrypt
+      - ./deploy/certbot/www:/var/www/certbot
+    depends_on:
+      - backend
+    # `command` overrides CMD only — the image entrypoint still runs envsubst on
+    # the ${DOMAIN} template. Reload every 6h so renewed certs take effect.
+    command: "/bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g \"daemon off;\"'"
+    restart: unless-stopped
+
+  certbot:
+    image: certbot/certbot
+    volumes:
+      - ./deploy/certbot/conf:/etc/letsencrypt
+      - ./deploy/certbot/www:/var/www/certbot
+    # Renew twice a day; nginx must be reloaded separately (see deploy/README.md).
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    restart: unless-stopped
+
+volumes:
+  petrotwin_episodes:
